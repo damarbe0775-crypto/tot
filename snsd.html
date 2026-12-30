@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>DEL 003 ثلاثي الأبعاد</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@500;800&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#231a12;--panel:#2f2318;--ink:#f3e6d0;--acc:#f0a63a}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font-family:Tajawal,system-ui,sans-serif;overflow:hidden;touch-action:none}
+canvas{display:block;touch-action:none}
+a{color:#4be3ff}
+#top{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;padding:7px 10px;background:#231a12cc;font-size:13px;display:flex;gap:8px;align-items:center;z-index:5;backdrop-filter:blur(3px)}
+#top b{color:var(--acc);font-weight:800}
+#st{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#st.bad{color:#ff6b6b;font-weight:700}
+#bar{position:fixed;bottom:env(safe-area-inset-bottom,0px);left:0;right:0;display:flex;gap:6px;padding:8px;overflow-x:auto;background:#231a12e6;z-index:7;border-top:1px solid #3d2c1c}
+button{flex:none;font:inherit;font-size:13px;color:var(--ink);background:var(--panel);border:1px solid #5a432b;border-radius:8px;padding:9px 11px;cursor:pointer}
+button.on{background:var(--acc);color:#231a12;font-weight:800}
+button.pri{background:#2f6b3e;border-color:#48a35d;color:#fff;font-weight:700}
+button.alt{background:#5a3d8a;border-color:#7d55b8;color:#fff;font-weight:700}
+button.ai{background:#1a4f8a;border-color:#4be3ff;color:#fff;font-weight:700}
+#sw{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:middle;margin-inline-start:6px;border:1px solid #fff}
+#modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:20;padding:12px}
+#modal.open{display:flex}
+.mbox{background:#241b12;border:1px solid #6b4e32;border-radius:14px;width:100%;max-width:640px;max-height:88vh;overflow:auto;padding:14px}
+.mhead{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #4a3522;padding-bottom:8px;margin-bottom:10px}
+.mhead h3{margin:0;font-size:16px;color:var(--acc)}
+.tt{display:grid;gap:5px;direction:ltr;font-size:13px;text-align:center;margin-top:8px;overflow-x:auto}
+.tt div{background:#33261a;border:1px solid #553e27;border-radius:5px;padding:5px 4px;min-width:38px}
+.tt .hd{background:#4a3522;color:var(--acc);font-weight:700}
+.tt .y1{background:#2f6b3e;color:#fff;font-weight:800}
+.tt .y0{background:#3d1d26;color:#ff9aa8;font-weight:800}
+.tt .ok{background:#1c4d2a;color:#7dff8f;font-weight:800}
+.tt .bad{background:#5a1a1a;color:#ff9999;font-weight:800}
+.tlist{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tlist button{text-align:right;line-height:1.35;font-size:12.5px;padding:10px}
+.tlist button b{display:block;color:var(--acc);font-size:13px}
+.tlist button span{font-size:11px;color:#bbb}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
+select,input[type=text],input[type=password],textarea{background:#33261a;color:var(--ink);border:1px solid #5a432b;border-radius:8px;padding:8px;font:inherit;font-size:13px}
+textarea{width:100%;min-height:56px;resize:vertical}
+code{background:#33261a;padding:2px 6px;border-radius:5px;color:#9df;direction:ltr;display:inline-block}
+#top{display:none!important}
+#zoomCtrls{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);left:8px;display:flex;flex-direction:column;gap:6px;z-index:8}
+#zoomCtrls button{width:42px;height:42px;font-size:20px;font-weight:800;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center}
+#timingPanel{position:fixed;bottom:62px;left:0;right:0;height:130px;background:#0a0805;border-top:2px solid #5a432b;z-index:6;display:none;flex-direction:column}
+#timingPanel.open{display:flex}
+.tp-head{display:flex;justify-content:space-between;padding:3px 10px;font-size:11px;color:var(--acc);background:#1a130d;border-bottom:1px solid #3d2c1c}
+#tpCanvas{flex:1;width:100%;display:block}
+.kmap{display:grid;grid-template-columns:auto repeat(2,1fr);gap:4px;direction:ltr;font-size:12px;margin:8px 0;max-width:260px}
+.kmap div{background:#33261a;border:1px solid #553e27;border-radius:4px;padding:6px;text-align:center}
+.kmap .hd{background:#4a3522;color:var(--acc);font-weight:700}
+.kmap .cell1{background:#2f6b3e;color:#fff;font-weight:800}
+.kmap .cell0{background:#3d1d26;color:#ff9aa8}
+#splash{position:fixed;inset:0;z-index:999;background:radial-gradient(circle at 50% 45%,#102a43 0%,#071321 55%,#030912 100%);display:flex;align-items:center;justify-content:center;overflow:hidden;transition:opacity .65s cubic-bezier(.4,0,.2,1),transform .65s cubic-bezier(.4,0,.2,1),filter .65s ease}
+#splash.hide{opacity:0;transform:scale(1.1);filter:blur(10px);pointer-events:none}
+#splash::after{content:"";position:absolute;inset:-50%;background:linear-gradient(115deg,transparent 42%,rgba(0,229,255,.14) 50%,rgba(245,200,66,.16) 53%,transparent 60%);transform:translateX(-100%);animation:sweep 2.4s ease-in-out infinite;pointer-events:none}
+@keyframes sweep{0%{transform:translateX(-80%) rotate(8deg)}60%,100%{transform:translateX(80%) rotate(8deg)}}
+#splashImg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s}
+#splashImg.ok{opacity:1}
+.splash-fallback{position:relative;width:100%;height:100%;max-width:1200px;display:flex;flex-direction:column;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top)) 20px calc(16px + env(safe-area-inset-bottom));animation:spIn .8s cubic-bezier(.2,.8,.2,1) both}
+@keyframes spIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+.sp-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:12px;border-bottom:1px solid rgba(245,200,66,.35);font-size:12px;line-height:1.35}
+.sp-head .u{text-align:right;color:#e9f2ff}.sp-head .c{text-align:left;color:#e9f2ff}
+.sp-head b{display:block;font-size:13.5px;color:#fff}.sp-head span{font-size:10px;color:#9bb5d1;letter-spacing:.3px}
+.sp-center{text-align:center;margin:auto 0;direction:ltr}
+.sp-title{font-family:Orbitron,Tajawal,sans-serif;font-weight:900;font-size:clamp(28px,7vw,66px);letter-spacing:2px;background:linear-gradient(180deg,#fff6cf 0%,#f5c842 45%,#c88a1e 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(245,200,66,.45));animation:pulseGlow 2s ease-in-out infinite alternate}
+@keyframes pulseGlow{from{filter:drop-shadow(0 0 12px rgba(245,200,66,.35))}to{filter:drop-shadow(0 0 26px rgba(245,200,66,.7))}}
+.sp-sub{margin-top:8px;font-family:Tajawal,sans-serif;font-weight:800;font-size:clamp(13px,3vw,24px);letter-spacing:3px;color:#d7b56d}
+.sp-cloud{margin:22px auto 0;width:clamp(90px,20vw,150px);filter:drop-shadow(0 0 14px rgba(0,229,255,.75))}
+.sp-cloud path,.sp-cloud circle{stroke:#4be3ff;stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.sp-student{align-self:flex-start;font-weight:800;font-size:clamp(14px,3.4vw,20px);color:#f3d79a;margin-top:8px}
+.sp-foot{text-align:center;border-top:1px solid rgba(255,255,255,.12);padding-top:10px;color:#dfe9f5;font-size:clamp(11px,2.6vw,14px);line-height:1.45}
+.sp-foot small{display:block;color:#9bb5d1;font-size:10px;letter-spacing:.6px}
+.sp-bar{position:absolute;bottom:0;left:0;height:3px;width:100%;background:rgba(255,255,255,.08);overflow:hidden}
+.sp-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4be3ff,#f5c842);box-shadow:0 0 12px #4be3ff;animation:loadBar 2.6s linear forwards}
+@keyframes loadBar{to{width:100%}}
+#aiRes{background:#1a130d;border:1px solid #3d2c1c;border-radius:8px;padding:10px;min-height:60px;white-space:pre-wrap;font-size:13px;line-height:1.6;direction:rtl}
+#aiRes b,#aiRes strong{color:#f0a63a}
+#aiKeys{width:100%;min-height:78px;direction:ltr;font-family:monospace;font-size:12px;text-align:left}
+.ks{font-size:11.5px;direction:ltr;text-align:left;line-height:1.8;background:#1a130d;border:1px solid #3d2c1c;border-radius:8px;padding:6px 8px;margin:6px 0}
+.ks .good{color:#7dff8f}.ks .cd{color:#ff9a9a}.ks .cur{color:#4be3ff}
+#aiInfo{font-size:12px;color:#f0c36a;margin:6px 0;line-height:1.6}
+#aiRefPrev{max-width:90px;max-height:60px;border-radius:6px;border:1px solid #5a432b;display:none}
+</style></head><body>
+
+<div id="splash">
+  <img id="splashImg" src="intro.jpg" alt="">
+  <div class="splash-fallback" id="splashFallback">
+    <div class="sp-head">
+      <div class="u"><b>الجامعة التقنية الشمالية</b><span>NORTHERN TECHNICAL UNIVERSITY</span></div>
+      <div class="c"><b>كلية التقنية الهندسية للحاسوب والذكاء الاصطناعي - الموصل</b><span>College of Computer &amp; AI Technical Engineering - Mosul</span></div>
+    </div>
+    <div class="sp-center">
+      <div class="sp-title">CLOUD COMPUTING</div>
+      <div class="sp-sub">FUTURE TECHNOLOGY &amp; INNOVATION</div>
+      <svg class="sp-cloud" viewBox="0 0 140 90"><path d="M38 70h64a22 22 0 0 0 4-43.6A30 30 0 0 0 48 22a25 25 0 0 0-10 48z"/><circle cx="58" cy="45" r="3"/><circle cx="82" cy="38" r="3"/><circle cx="96" cy="55" r="3"/><circle cx="44" cy="58" r="3"/></svg>
+    </div>
+    <div class="sp-student">إعداد الطالب: يوسف عمر</div>
+    <div class="sp-foot">قسم هندسة تقنيات الحاسوب والذكاء الاصطناعي<small>DEPARTMENT OF COMPUTER &amp; ARTIFICIAL INTELLIGENCE ENGINEERING</small></div>
+  </div>
+  <div class="sp-bar"><i></i></div>
+</div>
+<script>
+(function(){var sp=document.getElementById('splash'),im=document.getElementById('splashImg'),fb=document.getElementById('splashFallback');
+if(im){im.onload=function(){im.classList.add('ok');if(fb)fb.style.display='none'};im.onerror=function(){im.style.display='none'}}
+setTimeout(function(){if(!sp)return;sp.classList.add('hide');setTimeout(function(){if(sp&&sp.parentNode)sp.parentNode.removeChild(sp)},700)},2600)})();
+</script>
+
+<div id="top"><b>DEL 003</b><span id="st">اضغط ثقباً ثم ثقباً ثانياً لتوصيل سلك</span></div>
+<div id="zoomCtrls"><button id="zin">+</button><button id="zout">−</button></div>
+<div id="timingPanel"><div class="tp-head"><span>مخطط الموجات</span><span>60ms</span></div><canvas id="tpCanvas" width="1200" height="110"></canvas></div>
+<div id="bar">
+<button id="bc">لون السلك<span id="sw"></span></button>
+<button id="bd">حذف</button>
+<button id="bwr" class="pri">⚡ ربط كهرباء</button>
+<button id="bws">حجم: 2.2</button>
+<button id="bu">تراجع</button>
+<button id="br">إعادة</button>
+<button id="bx">مسح</button>
+<button id="bt">علوي</button>
+<button id="b3">3D</button>
+<button id="bp" class="on">تلقائي</button>
+<button id="bl">قوالب</button>
+<button id="bex" class="alt">تجارب</button>
+<button id="btt" class="pri">جدول الحقيقة</button>
+<button id="bq" class="pri">المعادلة</button>
+<button id="btw">الموجات</button>
+<button id="bai" class="ai">🤖 اسأل AI</button>
+<button id="bsh" class="alt">مشاركة</button>
+<button id="bsv">حفظ</button>
+<button id="bld">المكتبة</button>
+<button id="brp" class="pri">تقرير</button>
+<button id="bsnd">صوت</button>
+</div>
+<input type="file" id="fileInput" accept=".json" hidden>
+<div id="modal"><div class="mbox"><div class="mhead"><h3 id="mtitle"></h3><button id="mclose">✕</button></div><div id="mbody"></div></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const S=4.0,BW=640,BD=440;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x1d140d);
+const cam=new THREE.PerspectiveCamera(45,1,1,4000);
+const rn=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+rn.setPixelRatio(Math.min(devicePixelRatio,2));document.body.appendChild(rn.domElement);
+const cvn=rn.domElement;
+function rs(){rn.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
+addEventListener('resize',rs);rs();
+scene.add(new THREE.AmbientLight(0xffffff,.85));
+const dl=new THREE.DirectionalLight(0xffffff,.8);dl.position.set(220,520,320);scene.add(dl);
+const dl2=new THREE.DirectionalLight(0xbfe3ff,.3);dl2.position.set(-300,300,-200);scene.add(dl2);
+const pk=[];
+
+const cv=document.createElement('canvas');cv.width=BW*S;cv.height=BD*S;const c=cv.getContext('2d');
+c.fillStyle='#0e6b30';c.fillRect(0,0,cv.width,cv.height);
+const PX=x=>(x+BW/2)*S,PZ=z=>(z+BD/2)*S;
+function T(t,x,z,sz,col,al){c.font='bold '+sz*S+'px Arial';c.fillStyle=col||'#fff';c.textAlign=al||'center';c.textBaseline='middle';c.fillText(t,PX(x),PZ(z))}
+function R(x,z,w,h,col,lw,fill){if(fill){c.fillStyle=fill;c.fillRect(PX(x-w/2),PZ(z-h/2),w*S,h*S)}c.strokeStyle=col||'#fff';c.lineWidth=(lw||.8)*S;c.strokeRect(PX(x-w/2),PZ(z-h/2),w*S,h*S)}
+function box3(w,h,d,col,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color:col}));m.position.set(x,y,z);scene.add(m);return m}
+const wd=0x9a6a35;
+box3(BW+44,10,BD+44,wd,0,-8,0);box3(22,16,BD+44,wd,-(BW/2+11),-2,0);box3(22,16,BD+44,wd,BW/2+11,-2,0);
+box3(BW,16,22,wd,0,-2,-(BD/2+11));box3(BW,16,22,wd,0,-2,BD/2+11);
+
+const IO={in:0x3ddc54,out:0x3b82f6,vcc:0xff3b3b,gnd:0x151515,io:0xffd400};
+const hg=new THREE.CylinderGeometry(4.0,4.0,3,20),dg=new THREE.CylinderGeometry(2.0,2.0,.4,12);
+const hm={};for(const k in IO)hm[k]=new THREE.MeshLambertMaterial({color:IO[k]});
+const selM=new THREE.MeshBasicMaterial({color:0xffffff});
+const H=[];
+function hole(x,z,role,name){const m=new THREE.Mesh(hg,hm[role]);m.position.set(x,1.5,z);scene.add(m);
+ const dmat=new THREE.MeshBasicMaterial({color:0});const d=new THREE.Mesh(dg,dmat);d.position.set(x,3.2,z);scene.add(d);
+ const h={id:H.length,x,z,role,name,m,d,dmat};H.push(h);return h}
+
+const GA=[[1,2,3],[4,5,6],[9,10,8],[12,13,11]],GN=[[2,3,1],[5,6,4],[8,9,10],[12,13,11]],GI=[[1,2],[3,4],[5,6],[9,8],[11,10],[13,12]];
+const FN={AND:(a,b)=>a&b,OR:(a,b)=>a|b,XOR:(a,b)=>a^b,NAND:(a,b)=>+!(a&b),NOR:(a,b)=>+!(a|b),NOT:a=>+!a};
+const Z1=-152,Z2=8;
+const DEFS=[['7408','AND','AND',GA,-250,Z1],['7432','OR','OR',GA,-130,Z1],['7486','XOR','XOR',GA,-10,Z1],['7404','NOT','NOT',GI,110,Z1],['7400','NAND','NAND',GA,230,Z1],['7402','NOR','NOR',GN,-250,Z2],['7474','D-FF','FF',null,-130,Z2],['7447','BCD-7SEG','BCD',null,0,Z2]];
+const ICS=[];
+function ln(x1,z1,x2,z2){c.strokeStyle='#e8fff0';c.lineWidth=.75*S;c.beginPath();c.moveTo(PX(x1),PZ(z1));c.lineTo(PX(x2),PZ(z2));c.stroke()}
+function sym(t,x,z,s){c.save();c.translate(PX(x),PZ(z));c.scale(S,S);if(s>0)c.rotate(Math.PI);c.lineWidth=.75;c.strokeStyle='#e8fff0';c.beginPath();
+ if(t=='AND'||t=='NAND'){c.moveTo(-6,0);c.lineTo(-6,-6);c.arc(0,-6,6,Math.PI,2*Math.PI);c.lineTo(6,0);c.closePath()}
+ else if(t=='NOT'){c.moveTo(-5,0);c.lineTo(5,0);c.lineTo(0,-10);c.closePath()}
+ else{c.moveTo(-6,0);c.quadraticCurveTo(0,-4,6,0);c.quadraticCurveTo(6,-8,0,-12);c.quadraticCurveTo(-6,-8,-6,0)}
+ c.stroke();
+ if(t=='XOR'){c.beginPath();c.moveTo(-6,3);c.quadraticCurveTo(0,-1,6,3);c.stroke()}
+ if(t=='NAND'||t=='NOR'){c.beginPath();c.arc(0,-13.5,1.5,0,7);c.stroke()}
+ if(t=='NOT'){c.beginPath();c.arc(0,-11.5,1.5,0,7);c.stroke()}
+ c.restore()}
+DEFS.forEach(([m,nm,fn,gs,cx,cz])=>{
+ const L=[],Ro=[];for(let i=1;i<=14;i++)Ro[i]='in';
+ if(fn=='FF'){['1CLR','1D','1CK','1PR','1Q','1Qb','GND','2Qb','2Q','2PR','2CK','2D','2CLR','VCC'].forEach((t,i)=>L[i+1]=t);[5,6,8,9].forEach(i=>Ro[i]='out')}
+ else if(fn=='BCD'){L[1]='A';L[2]='B';L[3]='C';L[4]='D';L[5]='a';L[6]='b';L[7]='GND';L[8]='c';L[9]='d';L[10]='e';L[11]='f';L[12]='g';L[13]='NC';L[14]='VCC';[5,6,8,9,10,11,12].forEach(i=>Ro[i]='out')}
+ else gs.forEach((g,k)=>{L[g[0]]=(k+1)+'A';if(g.length==2){L[g[1]]=(k+1)+'Y';Ro[g[1]]='out'}else{L[g[1]]=(k+1)+'B';L[g[2]]=(k+1)+'Y';Ro[g[2]]='out'}});
+ L[7]='GND';Ro[7]='gnd';L[14]='VCC';Ro[14]='vcc';
+ R(cx,cz,90,100,'#dff7e6',1.2,'rgba(0,35,12,.42)');T(m+'  '+nm,cx,cz,4.8,'#d8ffe0');
+ const P=[];
+ for(let i=1;i<=14;i++){const x=i<=7?cx-30+(i-1)*10:cx+30-(i-8)*10,z=i<=7?cz+38:cz-38;
+  P[i]=hole(x,z,Ro[i],m+' · '+L[i]);T(L[i],x,z+(i<=7?10:-10),3.9,'#eafff0')}
+ const px=i=>i<=7?cx-30+(i-1)*10:cx+30-(i-8)*10;
+ if(fn=='FF'){[[1,6,38,-1,cx-5,cz+19.5,'D-FF 1'],[8,13,-38,1,cx+5,cz-19.5,'D-FF 2']].forEach(([a,b,dz,s,xc,zc,t])=>{for(let i=a;i<=b;i++)ln(px(i),cz+dz,px(i),cz+dz+s*11);R(xc,zc,60,15,'#dff7e6',.8);T(t,xc,zc,4.2,'#dff7e6')})}
+ else if(fn=='BCD'){T('BCD → 7 SEG',cx,cz-16,4.2,'#bfe9ff');T('7447',cx,cz+16,5.5,'#9fe6ff')}
+ else gs.forEach(g=>{const front=g[0]<=7,s=front?-1:1,z0=cz+(front?38:-38),zb=z0+s*11,yi=g[g.length-1],xs=g.slice(0,-1).map(px),xm=xs.reduce((a,b)=>a+b)/xs.length;
+  xs.forEach(x=>ln(x,z0,x,zb));sym(fn,xm,zb,s);
+  const tl=fn=='NAND'||fn=='NOR'?15:fn=='NOT'?13:12,zr=zb+s*(tl+3);
+  ln(xm,zb+s*tl,xm,zr);ln(xm,zr,px(yi),zr);ln(px(yi),zr,px(yi),z0)});
+ const ic={v:P[14],g:P[7],fn,cx,cz,label:m+' '+nm};
+ if(fn=='FF')ic.ffs=[{clr:P[1],d:P[2],ck:P[3],pr:P[4],q:P[5],qb:P[6],st:0,prev:1},{clr:P[13],d:P[12],ck:P[11],pr:P[10],q:P[9],qb:P[8],st:0,prev:1}];
+ else if(fn=='BCD')ic.bcd={A:P[1],B:P[2],C:P[3],D:P[4],segs:{a:P[5],b:P[6],c:P[8],d:P[9],e:P[10],f:P[11],g:P[12]}};
+ else ic.gates=gs.map(g=>g.map(p=>P[p]));
+ ICS.push(ic);
+ const rg=new THREE.Mesh(new THREE.PlaneGeometry(90,100),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));
+ rg.rotation.x=-Math.PI/2;rg.position.set(cx,.6,cz);rg.userData.focus=ic;scene.add(rg);pk.push(rg)});
+
+const SX=145,SZ=Z2;
+R(SX,SZ,90,100,'#dff7e6',1.2,'rgba(0,35,12,.42)');T('7-SEGMENT',SX,SZ-32,4.6,'#bfe9ff');
+const seg7Pins={};
+['a','b','c','d','e','f','g'].forEach((nm,i)=>{const x=SX-30+i*10;seg7Pins[nm]=hole(x,SZ+38,'in','SEG-'+nm);T(nm,x,SZ+47,3.9,'#eafff0')});
+const segOff=new THREE.MeshLambertMaterial({color:0x2a0505}),segOn=new THREE.MeshBasicMaterial({color:0xff2020}),segMats={};
+function mkSeg(name,x,z,w,d){const m=new THREE.Mesh(new THREE.BoxGeometry(w,2.2,d),segOff);m.position.set(x,2.2,z);scene.add(m);segMats[name]=m}
+mkSeg('a',SX,SZ-16,24,4.5);mkSeg('b',SX+18,SZ-7,4.5,14);mkSeg('c',SX+18,SZ+11,4.5,14);mkSeg('d',SX,SZ+20,24,4.5);
+mkSeg('e',SX-18,SZ+11,4.5,14);mkSeg('f',SX-18,SZ-7,4.5,14);mkSeg('g',SX,SZ+2,24,4.5);
+const BCD_TO_SEGS=[{a:1,b:1,c:1,d:1,e:1,f:1,g:0},{a:0,b:1,c:1,d:0,e:0,f:0,g:0},{a:1,b:1,c:0,d:1,e:1,f:0,g:1},{a:1,b:1,c:1,d:1,e:0,f:0,g:1},{a:0,b:1,c:1,d:0,e:0,f:1,g:1},{a:1,b:0,c:1,d:1,e:0,f:1,g:1},{a:1,b:0,c:1,d:1,e:1,f:1,g:1},{a:1,b:1,c:1,d:0,e:0,f:0,g:0},{a:1,b:1,c:1,d:1,e:1,f:1,g:1},{a:1,b:1,c:1,d:1,e:0,f:1,g:1}];
+
+const VCC=[],GND=[];const x0=-30;
+for(let i=0;i<6;i++){VCC.push(hole(x0+i*10,-86,'vcc','VCC +5V'));GND.push(hole(x0+i*10,-68,'gnd','GND'))}
+T('VCC +5V',x0+25,-97,4.6,'#ff9a9a');T('GND',x0+25,-57,4.6,'#ddd');R(x0+25,-77,72,32,'#fff',.6);
+const probe=hole(255,-86,'io','PROBE'),clkH=hole(255,-68,'out','CLK 1Hz');
+T('PROBE',255,-97,4.4);T('CLOCK 1Hz',255,-57,4.4);
+
+const src=[],SW=[],LD=[],lm=new THREE.MeshLambertMaterial({color:0x600808}),LON=new THREE.MeshBasicMaterial({color:0xff4040}),LOFF=lm;
+for(let i=0;i<12;i++){const x=-280+(i%6)*30,z=100+Math.floor(i/6)*60;
+ const h=hole(x,z-18,'out','SW'+(i+1));
+ const b=box3(12,4,18,0x888c92,x,2,z);
+ const l=new THREE.Mesh(new THREE.CylinderGeometry(1.8,1.8,13,8),new THREE.MeshLambertMaterial({color:0xdddddd}));l.position.set(x,8,z);l.rotation.x=.6;scene.add(l);
+ const s={v:0,h,l};b.userData.sw=s;l.userData.sw=s;pk.push(b,l);SW.push(s);src.push({h,get:()=>s.v});
+ T('SW'+(i+1),x,z+17,4.6);T('0',x-11,z,4,'#ffd400');T('1',x+11,z,4,'#ffd400')}
+for(let i=0;i<12;i++){const x=-70+(i%6)*30,z=100+Math.floor(i/6)*60;
+ const h=hole(x,z-18,'in','LED'+(i+1));
+ const m=new THREE.Mesh(new THREE.SphereGeometry(6.5,16,12),LOFF);m.position.set(x,6.5,z);scene.add(m);
+ LD.push({h,m});T('LED'+(i+1),x,z+17,4.6)}
+R(-205,130,185,110,'#dff7e6',1);T('Digital Switches',-205,196,5.2,'#dff7e6');
+R(10,130,185,110,'#dff7e6',1);T('LED Indicator',10,196,5.2,'#dff7e6');
+let power=1,clk=0,bA=0,bB=1;
+const rk=box3(24,8,34,0xc0392b,200,4,100);rk.userData.pw=1;pk.push(rk);T('ON',200,74,5);T('OFF',200,126,5);
+const lr=new THREE.Mesh(new THREE.SphereGeometry(4.2,12,10),new THREE.MeshLambertMaterial({color:0x550000}));lr.position.set(270,5,95);scene.add(lr);
+const ly=new THREE.Mesh(new THREE.SphereGeometry(4.2,12,10),new THREE.MeshLambertMaterial({color:0x554400}));ly.position.set(270,5,120);scene.add(ly);
+T('LOGIC 1',270,80,4.2);T('LOGIC 0',270,135,4.2);
+[['A',185],['B',235]].forEach(([k,x])=>{hole(x,144,'out','PULSE '+k);
+ const b=new THREE.Mesh(new THREE.CylinderGeometry(8,8,7,20),new THREE.MeshLambertMaterial({color:0xf08a24}));b.position.set(x,3.5,172);b.userData.btn=k;scene.add(b);pk.push(b);T('PULSE '+k,x,196,4.4)});
+src.push({h:H[H.length-2],get:()=>bA},{h:H[H.length-1],get:()=>bB},{h:clkH,get:()=>clk});
+T('CLOCK Pulse',210,212,4.6);T('Digital Electronic Lab.  DEL 003',150,-208,9.5,'#fff');R(0,0,BW-10,BD-10,'#dff7e6',1.3);
+c.fillStyle='#fff';c.fillRect(PX(190),PZ(212),100*S,1.3*S);
+for(let i=0;i<=10;i++)c.fillRect(PX(190+i*10),PZ(210),.6*S,(i%5?2.2:4.4)*S);T('100 mm',240,204,3.8);
+
+const tex=new THREE.CanvasTexture(cv);tex.anisotropy=8;
+const bp=new THREE.Mesh(new THREE.PlaneGeometry(BW,BD),new THREE.MeshLambertMaterial({map:tex}));bp.rotation.x=-Math.PI/2;bp.position.y=.05;scene.add(bp);
+
+let sndOn=true,audioCtx=null;
+function beep(f=700,d=0.04){if(!sndOn)return;try{if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=f;o.type='square';o.connect(g);g.connect(audioCtx.destination);g.gain.setValueAtTime(0.03,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(0.0001,audioCtx.currentTime+d);o.start();o.stop(audioCtx.currentTime+d)}catch(e){}}
+
+const wires=[],wm=[],WC=['#e11d1d','#1a1a1a','#2563eb','#f1c40f','#22c55e'];let wi=0;
+let wireRadius=2.2;
+const holeWireCount={};
+const WIRE_SIZES=[1.5,2.2,3.0,4.0,5.0];
+let wireSizeIdx=1;
+let P=[],D={},autoPower=true,shortF=false,ledV=new Array(12).fill(0),probeV=0,testMode=false;
+const fnd=i=>{while(P[i]!==i){P[i]=P[P[i]];i=P[i]}return i};
+const uni=(a,b)=>{P[fnd(a)]=fnd(b)};
+const valH=(h,def)=>{const v=D[fnd(h.id)];return v===undefined?(def||0):v};
+function rebuild(){P=H.map((_,i)=>i);for(let i=1;i<VCC.length;i++)uni(VCC[0].id,VCC[i].id);for(let i=1;i<GND.length;i++)uni(GND[0].id,GND[i].id);wires.forEach(w=>uni(w.a.id,w.b.id))}
+function icOn(ic,vccNet,gndNet){const vn=fnd(ic.v.id),gn=fnd(ic.g.id);
+ if(vn===gn||vn===gndNet||gn===vccNet){shortF=true;return false}
+ if(autoPower)return true;
+ return vn===vccNet&&gn===gndNet}
+function evalOnce(vccNet,gndNet){let ch=false;
+ for(const ic of ICS){if(!icOn(ic,vccNet,gndNet))continue;
+  if(ic.bcd){const A=valH(ic.bcd.A,0),B=valH(ic.bcd.B,0),C=valH(ic.bcd.C,0),Dv=valH(ic.bcd.D,0);
+   const num=A+B*2+C*4+Dv*8;const s=BCD_TO_SEGS[num]||{a:0,b:0,c:0,d:0,e:0,f:0,g:0};
+   for(const k in s){const ny=fnd(ic.bcd.segs[k].id);if(D[ny]!==s[k]){D[ny]=s[k];ch=true}}}
+  else if(ic.ffs){for(const F of ic.ffs){const pr=valH(F.pr,1),cl=valH(F.clr,1);let q,qb;
+   if(pr===0&&cl===0){q=1;qb=1}else if(pr===0){F.st=1;q=1;qb=0}else if(cl===0){F.st=0;q=0;qb=1}else{q=F.st;qb=F.st?0:1}
+   const nq=fnd(F.q.id),nqb=fnd(F.qb.id);if(D[nq]!==q){D[nq]=q;ch=true}if(D[nqb]!==qb){D[nqb]=qb;ch=true}}}
+  else{const fn=FN[ic.fn];for(const g of ic.gates){const v=g.length===2?fn(valH(g[0],0)):fn(valH(g[0],0),valH(g[1],0));const ny=fnd(g[g.length-1].id);if(D[ny]!==v){D[ny]=v;ch=true}}}}
+ return ch}
+function sim(){shortF=false;D={};const vccNet=fnd(VCC[0].id),gndNet=fnd(GND[0].id),railShort=vccNet===gndNet;
+ D[vccNet]=1;D[gndNet]=0;
+ if(power&&!railShort){for(const s of src){const n=fnd(s.h.id),v=s.get();if(n===vccNet){if(v===0)shortF=true}else if(n===gndNet){if(v===1)shortF=true}else D[n]=v}
+  if(!shortF)for(let i=0;i<80;i++){if(!evalOnce(vccNet,gndNet))break;if(shortF)break}
+  if(!shortF){let edge=false;for(const ic of ICS){if(!icOn(ic,vccNet,gndNet)||!ic.ffs)continue;for(const F of ic.ffs){const ck=valH(F.ck,0),pr=valH(F.pr,1),cl=valH(F.clr,1);
+   if(F.prev===0&&ck===1&&pr===1&&cl===1){const d=valH(F.d,0);if(d!==F.st){F.st=d;edge=true}}F.prev=ck}}
+   if(edge)for(let i=0;i<32;i++){if(!evalOnce(vccNet,gndNet))break}}}
+ const ok=power&&!railShort&&!shortF;
+ for(let i=0;i<LD.length;i++){const v=ok?valH(LD[i].h,0):0;ledV[i]=v;LD[i].m.material=v===1?LON:LOFF}
+ for(const nm in segMats){const v=ok?valH(seg7Pins[nm],0):0;segMats[nm].material=v===1?segOn:segOff}
+ for(const w of wires){const v=ok?D[fnd(w.a.id)]:undefined;if(w.dotM)w.dotM.color.set(v===1?0x00ff00:v===0?0x222222:0x555555)}
+ probeV=ok?valH(probe,0):0;lr.material.color.set(probeV===1?0xff2020:0x550000);ly.material.color.set(probeV===0?0xffe000:0x554400);
+ for(const h of H){const v=ok?D[fnd(h.id)]:undefined;h.dmat.color.set(v===1?0x00e000:0)}
+ const st=$('st');if(railShort||shortF){st.className='bad';st.textContent='⚠ قصر دائرة'}
+ else if(!power){st.className='bad';st.textContent='الجهاز مطفي'}
+ else if(st.className==='bad'){st.className='';st.textContent='جاهز'}}
+function say(t){const st=$('st');st.className='';st.textContent=t}
+
+let sel=null,del=0,undoStack=[],redoStack=[];
+function snapshot(){return{wires:wires.map(w=>({a:w.a.id,b:w.b.id}))}}
+function clearWiresSilent(){while(wires.length){const w=wires[0];scene.remove(w.g);wires.splice(wires.indexOf(w),1);wm.splice(wm.indexOf(w.g),1)}Object.keys(holeWireCount).forEach(k=>delete holeWireCount[k])}
+function restoreSnap(snap){clearWiresSilent();snap.wires.forEach(w=>{if(H[w.a]&&H[w.b])addWire(H[w.a],H[w.b],1)});rebuild();sim()}
+function pushUndo(){undoStack.push(snapshot());if(undoStack.length>40)undoStack.shift();redoStack=[]}
+function doUndo(){if(!undoStack.length)return;redoStack.push(snapshot());restoreSnap(undoStack.pop());say('تراجع')}
+function doRedo(){if(!redoStack.length)return;undoStack.push(snapshot());restoreSnap(redoStack.pop());say('إعادة')}
+
+function addWire(a,b,silent,colorOverride){
+ if(!a||!b||a===b)return;
+ if(!silent)pushUndo();
+ const nA=holeWireCount[a.id]||0,nB=holeWireCount[b.id]||0;
+ holeWireCount[a.id]=nA+1;holeWireCount[b.id]=nB+1;
+ const A=new THREE.Vector3(a.x,3,a.z),B=new THREE.Vector3(b.x,3,b.z),d=A.distanceTo(B);
+ const maxN=Math.max(nA,nB);
+ const hh=12+d*.22+maxN*5;
+ const M=A.clone().add(B).multiplyScalar(.5);M.y=hh;
+ const aAng=nA*1.2,aRise=Math.min(nA,5)*5;
+ const A1=new THREE.Vector3(a.x+Math.cos(aAng)*aRise*.5,6+aRise,a.z+Math.sin(aAng)*aRise*.5);
+ const bAng=nB*1.2,bRise=Math.min(nB,5)*5;
+ const B1=new THREE.Vector3(b.x+Math.cos(bAng)*bRise*.5,6+bRise,b.z+Math.sin(bAng)*bRise*.5);
+ const cu=new THREE.CatmullRomCurve3([A,A1,M,B1,B]);
+ const color=colorOverride!==undefined?colorOverride:WC[wi];
+ const mt=new THREE.MeshLambertMaterial({color});
+ const g=new THREE.Group();
+ const tubeMesh=new THREE.Mesh(new THREE.TubeGeometry(cu,30,wireRadius,6),mt);
+ g.add(tubeMesh);
+ [A,B].forEach(p=>{const q=new THREE.Mesh(new THREE.CylinderGeometry(3.4,3.4,6,10),mt);q.position.set(p.x,5,p.z);g.add(q)});
+ const dotM=new THREE.MeshBasicMaterial({color:0x444444});
+ const dot=new THREE.Mesh(new THREE.SphereGeometry(3.5,12,10),dotM);
+ const mp=cu.getPoint(.5);dot.position.set(mp.x,mp.y+1,mp.z);
+ g.add(dot);
+ const w={a,b,g,dotM,tube:tubeMesh,mt,color};
+ g.children.forEach(m=>m.userData.w=w);
+ scene.add(g);wires.push(w);wm.push(g);rebuild();
+ if(!silent){sim();say('سلك: '+a.name+' ⇄ '+b.name)}}
+
+function unsel(){if(sel){sel.m.material=hm[sel.role];sel.m.scale.setScalar(1);sel=null}}
+function act(h){if(!sel){sel=h;h.m.material=selM;h.m.scale.setScalar(1.5);say('البداية: '+h.name+' ← اضغط الثقب الثاني')}
+ else if(sel===h)unsel();else{const a=sel;unsel();addWire(a,h)}}
+function rmWire(w,silent){if(!silent)pushUndo();scene.remove(w.g);const i=wires.indexOf(w);if(i>=0)wires.splice(i,1);const j=wm.indexOf(w.g);if(j>=0)wm.splice(j,1);
+ if(holeWireCount[w.a.id])holeWireCount[w.a.id]--;if(holeWireCount[w.b.id])holeWireCount[w.b.id]--;
+ rebuild();if(!silent){sim();say('انحذف السلك')}}
+function clearAll(){pushUndo();while(wires.length)rmWire(wires[0],1);ICS.forEach(i=>i.ffs&&i.ffs.forEach(F=>F.st=0));Object.keys(holeWireCount).forEach(k=>delete holeWireCount[k]);rebuild();sim();say('انمسحت كل الأسلاك')}
+
+function autoPowerConnect(){
+ let wouldAdd=0;
+ ICS.forEach(ic=>{
+  let vccHasAny=false,gndHasAny=false;
+  wires.forEach(w=>{if(w.a===ic.v||w.b===ic.v)vccHasAny=true;if(w.a===ic.g||w.b===ic.g)gndHasAny=true});
+  if(!vccHasAny)wouldAdd++;if(!gndHasAny)wouldAdd++;});
+ if(wouldAdd===0){say('كل الشرائح مربوطة كهرباء أصلاً');return;}
+ pushUndo();
+ const vccColor='#e11d1d',gndColor='#1a1a1a';let added=0;
+ ICS.forEach(ic=>{
+  let vccHasAny=false,gndHasAny=false;
+  wires.forEach(w=>{if(w.a===ic.v||w.b===ic.v)vccHasAny=true;if(w.a===ic.g||w.b===ic.g)gndHasAny=true});
+  if(!vccHasAny){let best=VCC[0],minD=Infinity;
+   VCC.forEach(h=>{const dd=Math.hypot(h.x-ic.v.x,h.z-ic.v.z);if(dd<minD){minD=dd;best=h}});
+   addWire(ic.v,best,1,vccColor);added++;}
+  if(!gndHasAny){let best=GND[0],minD=Infinity;
+   GND.forEach(h=>{const dd=Math.hypot(h.x-ic.g.x,h.z-ic.g.z);if(dd<minD){minD=dd;best=h}});
+   addWire(ic.g,best,1,gndColor);added++;}});
+ rebuild();sim();
+ say('تم ربط '+added+' سلك كهرباء (أحمر=VCC، أسود=GND)');
+ beep(1000)}
+
+const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+let th=-0.38,ph=0.55,rd=240,tg=new THREE.Vector3(15,0,-15);
+function fitRD(){return cl(340/(Math.tan(0.3927)*cam.aspect),520,1700)}
+let anim=null;
+function animTo(rd1,ph1,th1,tg1,dur){anim={rd0:rd,ph0:ph,th0:th,tg0:tg.clone(),rd1,ph1,th1,tg1:tg1.clone(),t0:performance.now(),dur:dur||900}}
+function animStep(){if(!anim)return;const k=Math.min(1,(performance.now()-anim.t0)/anim.dur);
+ const e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+ rd=anim.rd0+(anim.rd1-anim.rd0)*e;ph=anim.ph0+(anim.ph1-anim.ph0)*e;th=anim.th0+(anim.th1-anim.th0)*e;
+ tg.lerpVectors(anim.tg0,anim.tg1,e);if(k>=1)anim=null}
+function cu(){cam.position.set(tg.x+rd*Math.sin(ph)*Math.sin(th),tg.y+rd*Math.cos(ph),tg.z+rd*Math.sin(ph)*Math.cos(th));cam.lookAt(tg)}
+function focusIC(ic){animTo(330,0.3,0,new THREE.Vector3(ic.cx,0,ic.cz),900);say('تركيز: '+ic.label)}
+
+const ptr=new Map();let dragDist=0,dragStartT=0,hadMulti=false;
+cvn.addEventListener('contextmenu',e=>e.preventDefault());
+cvn.addEventListener('pointerdown',e=>{
+  anim=null;
+  try{cvn.setPointerCapture(e.pointerId)}catch(_){}
+  ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(ptr.size===1){dragDist=0;dragStartT=Date.now();hadMulti=false}
+  else hadMulti=true;
+  if(e.preventDefault)e.preventDefault();
+},{passive:false});
+cvn.addEventListener('pointermove',e=>{
+  const p=ptr.get(e.pointerId);if(!p)return;
+  const o=[...ptr.values()].map(q=>({x:q.x,y:q.y}));
+  const dx=e.clientX-p.x,dy=e.clientY-p.y;
+  p.x=e.clientX;p.y=e.clientY;
+  if(ptr.size===1){
+    if(hadMulti)return;
+    dragDist+=Math.abs(dx)+Math.abs(dy);
+    th-=dx*.009;
+    ph=cl(ph-dy*.009,.03,1.45);
+  }else if(ptr.size===2){
+    hadMulti=true;
+    const n=[...ptr.values()];
+    const d0=Math.hypot(o[0].x-o[1].x,o[0].y-o[1].y),d1=Math.hypot(n[0].x-n[1].x,n[0].y-n[1].y);
+    if(d0>10&&d1>10)rd=cl(rd*d0/d1,80,1800);
+    const mx=(n[0].x+n[1].x-o[0].x-o[1].x)/2,my=(n[0].y+n[1].y-o[0].y-o[1].y)/2,k=rd/700;
+    tg.x+=(-Math.cos(th)*mx-Math.sin(th)*my)*k;
+    tg.z+=(Math.sin(th)*mx-Math.cos(th)*my)*k;
+  }
+  if(e.preventDefault)e.preventDefault();
+},{passive:false});
+cvn.addEventListener('pointerup',e=>{
+  const had=ptr.has(e.pointerId);
+  ptr.delete(e.pointerId);
+  if(!ptr.size){
+    const dt=Date.now()-dragStartT;
+    if(had&&!hadMulti&&dragDist<12&&dt<600)tap(e.clientX,e.clientY);
+  }
+});
+cvn.addEventListener('pointercancel',e=>ptr.delete(e.pointerId));
+cvn.addEventListener('wheel',e=>{anim=null;rd=cl(rd*(1+e.deltaY*.001),80,1800)},{passive:true});
+const rc=new THREE.Raycaster(),pl=new THREE.Plane(new THREE.Vector3(0,1,0),-3);
+function tap(x,y){
+ rc.setFromCamera(new THREE.Vector2(x/innerWidth*2-1,-(y/innerHeight)*2+1),cam);
+ if(del){const r=rc.intersectObjects(wm,true)[0];if(r)rmWire(r.object.userData.w);return}
+ const p=new THREE.Vector3();
+ if(rc.ray.intersectPlane(pl,p)){
+  let best=null,bd=10;
+  H.forEach(h=>{const d=Math.hypot(h.x-p.x,h.z-p.z);if(d<bd){bd=d;best=h}});
+  if(best){act(best);return}
+ }
+ if(sel){say('اختر ثقباً ثانياً');return}
+ const r=rc.intersectObjects(pk)[0];
+ if(r){const u=r.object.userData;
+  if(u.focus){focusIC(u.focus);return}
+  if(u.sw){u.sw.v^=1;u.sw.l.rotation.x=u.sw.v?-.6:.6;beep(u.sw.v?900:600);sim();say('SW → '+u.sw.v)}
+  else if(u.pw){power^=1;rk.material.color.set(power?0xc0392b:0x4a1b16);beep(power?1200:400);sim();if(power)say('الجهاز شغال')}
+  else if(u.btn=='A'){bA=1;sim();setTimeout(()=>{bA=0;sim()},250)}
+  else if(u.btn=='B'){bB=0;sim();setTimeout(()=>{bB=1;sim()},250)}}}
+
+const sw=$('sw');sw.style.background=WC[0];
+$('bc').onclick=()=>{wi=(wi+1)%WC.length;sw.style.background=WC[wi]};
+$('bd').onclick=e=>{del^=1;e.currentTarget.classList.toggle('on',!!del);unsel();say(del?'وضع الحذف':'')};
+$('bwr').onclick=autoPowerConnect;
+$('bws').onclick=()=>{
+ wireSizeIdx=(wireSizeIdx+1)%WIRE_SIZES.length;
+ wireRadius=WIRE_SIZES[wireSizeIdx];
+ wires.forEach(w=>{
+  if(w.tube&&w.tube.geometry&&w.tube.geometry.parameters){
+   const p=w.tube.geometry.parameters;
+   w.tube.geometry.dispose();
+   w.tube.geometry=new THREE.TubeGeometry(p.path,p.tubularSegments,wireRadius,p.radialSegments,p.closed);}});
+ $('bws').textContent='حجم: '+wireRadius;
+ say('حجم السلك: '+wireRadius)};
+
+$('bu').onclick=doUndo;$('br').onclick=doRedo;$('bx').onclick=clearAll;
+$('bt').onclick=()=>animTo(fitRD(),0.02,0,new THREE.Vector3(0,0,20),700);
+$('b3').onclick=()=>animTo(fitRD(),0.8,0,new THREE.Vector3(0,0,20),700);
+$('bp').onclick=e=>{autoPower=!autoPower;e.currentTarget.classList.toggle('on',autoPower);sim();say(autoPower?'تغذية تلقائية':'VCC/GND يدوي')};
+$('bl').onclick=openTemplates;$('bex').onclick=openExperiments;$('btt').onclick=openTT;
+$('btw').onclick=toggleTiming;$('bsh').onclick=shareURL;$('bsv').onclick=saveLocal;
+$('bld').onclick=openLibrary;$('brp').onclick=exportReport;$('bai').onclick=openAI;
+$('bsnd').onclick=e=>{sndOn=!sndOn;e.currentTarget.classList.toggle('on',!sndOn);say(sndOn?'الصوت مفعل':'الصوت مسكوت')};
+$('zin').onclick=()=>{anim=null;rd=cl(rd*0.82,80,1800)};
+$('zout').onclick=()=>{anim=null;rd=cl(rd*1.22,80,1800)};
+$('bq').onclick=openEq;
+
+function openModal(t,h){$('mtitle').textContent=t;$('mbody').innerHTML=h;$('modal').classList.add('open')}
+$('mclose').onclick=()=>$('modal').classList.remove('open');
+$('modal').onclick=e=>{if(e.target.id==='modal')$('modal').classList.remove('open')};
+
+function tXor(){pushUndo();const s1=SW[0].h,s2=SW[1].h,L1=LD[0].h;const nA=ICS[3].gates[0],nB=ICS[3].gates[1];const a1=ICS[0].gates[0],a2=ICS[0].gates[1];const o1=ICS[1].gates[0];
+ addWire(s1,nA[0],1);addWire(s2,nB[0],1);addWire(nB[1],a1[1],1);addWire(nA[1],a2[0],1);addWire(s1,a1[0],1);addWire(s2,a2[1],1);addWire(a1[2],o1[0],1);addWire(a2[2],o1[1],1);addWire(o1[2],L1,1);rebuild();sim();say('XOR: SW1=A, SW2=B, LED1=Y')}
+function tHalf(){pushUndo();const s1=SW[0].h,s2=SW[1].h,L1=LD[0].h,L2=LD[1].h;const nA=ICS[3].gates[0],nB=ICS[3].gates[1];const a1=ICS[0].gates[0],a2=ICS[0].gates[1],a3=ICS[0].gates[2];const o1=ICS[1].gates[0];
+ addWire(s1,nA[0],1);addWire(s2,nB[0],1);addWire(nB[1],a1[1],1);addWire(nA[1],a2[0],1);addWire(s1,a1[0],1);addWire(s2,a2[1],1);addWire(a1[2],o1[0],1);addWire(a2[2],o1[1],1);addWire(o1[2],L1,1);addWire(s1,a3[0],1);addWire(s2,a3[1],1);addWire(a3[2],L2,1);rebuild();sim();say('نصف جامع: LED1=Sum, LED2=Carry')}
+function tFullAdd(){pushUndo();const A=SW[0].h,B=SW[1].h,Cin=SW[2].h,S1=LD[0].h,Co=LD[1].h;const x1=ICS[2].gates[0],x2=ICS[2].gates[1];const a1=ICS[0].gates[0],a2=ICS[0].gates[1];const o1=ICS[1].gates[0];
+ addWire(A,x1[0],1);addWire(B,x1[1],1);addWire(x1[2],x2[0],1);addWire(Cin,x2[1],1);addWire(x2[2],S1,1);
+ addWire(A,a1[0],1);addWire(B,a1[1],1);addWire(x1[2],a2[0],1);addWire(Cin,a2[1],1);
+ addWire(a1[2],o1[0],1);addWire(a2[2],o1[1],1);addWire(o1[2],Co,1);
+ rebuild();sim();say('جامع كامل: LED1=Sum, LED2=Cout')}
+function tSR(){pushUndo();const n1=ICS[4].gates[0],n2=ICS[4].gates[1];addWire(SW[0].h,n1[0],1);addWire(SW[1].h,n2[0],1);addWire(n1[2],n2[1],1);addWire(n2[2],n1[1],1);addWire(n1[2],LD[0].h,1);addWire(n2[2],LD[1].h,1);rebuild();sim();say('SR Latch')}
+function tDiv(){pushUndo();const F=ICS[6].ffs[0];addWire(clkH,F.ck,1);addWire(F.qb,F.d,1);addWire(F.q,LD[0].h,1);rebuild();sim();say('مقسّم تردد')}
+function tMaj(){pushUndo();const s1=SW[0].h,s2=SW[1].h,s3=SW[2].h,L1=LD[0].h;const a1=ICS[0].gates[0],a2=ICS[0].gates[1],a3=ICS[0].gates[2];const o1=ICS[1].gates[0],o2=ICS[1].gates[1];
+ addWire(s1,a1[0],1);addWire(s2,a1[1],1);addWire(s1,a2[0],1);addWire(s3,a2[1],1);addWire(s2,a3[0],1);addWire(s3,a3[1],1);
+ addWire(a1[2],o1[0],1);addWire(a2[2],o1[1],1);addWire(o1[2],o2[0],1);addWire(a3[2],o2[1],1);addWire(o2[2],L1,1);
+ rebuild();sim();say('الأغلبية: LED1 = AB+AC+BC')}
+function tBCD(){pushUndo();const ic=ICS[7];
+ addWire(SW[0].h,ic.bcd.A,1);addWire(SW[1].h,ic.bcd.B,1);addWire(SW[2].h,ic.bcd.C,1);addWire(SW[3].h,ic.bcd.D,1);
+ ['a','b','c','d','e','f','g'].forEach(nm=>addWire(ic.bcd.segs[nm],seg7Pins[nm],1));
+ rebuild();sim();say('7447: SW1-SW4 → 7-SEG')}
+function tMux(){pushUndo();const A=SW[0].h,B=SW[1].h,Sel=SW[2].h,Y=LD[0].h;
+ const n0=ICS[3].gates[0];const n1=ICS[4].gates[0],n2=ICS[4].gates[1],n3=ICS[4].gates[2];
+ addWire(Sel,n0[0],1);addWire(B,n1[0],1);addWire(Sel,n1[1],1);
+ addWire(A,n2[0],1);addWire(n0[1],n2[1],1);
+ addWire(n1[2],n3[0],1);addWire(n2[2],n3[1],1);addWire(n3[2],Y,1);
+ rebuild();sim();say('MUX 2:1: Y=B·Sel + A·S̄ (LED1)')}
+function openTemplates(){openModal('قوالب الربط',`<div class="tlist">
+ <button data-t="xor"><b>XOR من AND/OR/NOT</b><span>Y = A·B̄ + Ā·B</span></button>
+ <button data-t="ha"><b>نصف جامع</b><span>Sum + Carry</span></button>
+ <button data-t="fa"><b>جامع كامل</b><span>A+B+Cin → Sum, Cout</span></button>
+ <button data-t="sr"><b>مزلاج SR</b><span>NAND متقاطع</span></button>
+ <button data-t="div"><b>مقسّم 7474</b><span>Q̄ → D</span></button>
+ <button data-t="maj"><b>الأغلبية</b><span>3 متغيرات</span></button>
+ <button data-t="mux"><b>MUX 2:1</b><span>NAND + NOT</span></button>
+ <button data-t="bcd"><b>عرض BCD</b><span>7447 + 7-SEG</span></button>
+ </div>`);
+ document.querySelectorAll('#mbody button[data-t]').forEach(b=>b.onclick=()=>{$('modal').classList.remove('open');const t=b.dataset.t;
+  ({xor:tXor,ha:tHalf,fa:tFullAdd,sr:tSR,div:tDiv,maj:tMaj,mux:tMux,bcd:tBCD})[t]?.()})}
+
+const EXPERIMENTS=[
+ {id:'xor',name:'XOR من AND/OR/NOT',setup:tXor,output:0,target:(a,b,c)=>a^b,desc:'Y = A·B̄ + Ā·B'},
+ {id:'half',name:'نصف جامع',setup:tHalf,output:0,output2:1,target:(a,b,c)=>a^b,target2:(a,b,c)=>a&b,desc:'Sum (LED1)، Carry (LED2)'},
+ {id:'full',name:'جامع كامل',setup:tFullAdd,output:0,output2:1,target:(a,b,c)=>a^b^c,target2:(a,b,c)=>(a&b)|(a&c)|(b&c),desc:'Sum + Cout'},
+ {id:'maj',name:'بوابة الأغلبية',setup:tMaj,output:0,target:(a,b,c)=>(a&b)|(a&c)|(b&c),desc:'Y = AB + AC + BC'},
+ {id:'mux',name:'MUX 2:1',setup:tMux,output:0,target:(a,b,sel)=>sel?b:a,desc:'Y = B·Sel + A·S̄'},
+ {id:'bcd',name:'عرض BCD عبر 7447',setup:tBCD,output:null,target:null,desc:'SW1-SW4 → 7-SEG'}
+];
+let currentExp=null;
+function openExperiments(){let h='<div class="tlist">';EXPERIMENTS.forEach(e=>{h+=`<button data-eid="${e.id}"><b>${e.name}</b><span>${e.desc}</span></button>`});h+='</div><div style="font-size:12px;color:#bbb;margin-top:10px">بعد التحميل استخدم «جدول الحقيقة» للتصحيح الآلي.</div>';
+ openModal('التجارب التعليمية',h);
+ document.querySelectorAll('#mbody button[data-eid]').forEach(b=>b.onclick=()=>{const e=EXPERIMENTS.find(x=>x.id===b.dataset.eid);if(!e)return;$('modal').classList.remove('open');clearAll();e.setup();currentExp=e;say('تجربة: '+e.name)})}
+
+function openTT(){let opts='';for(let i=0;i<12;i++)opts+=`<option value="led${i}">LED${i+1}</option>`;opts+='<option value="probe">PROBE</option>';
+ const defSel=currentExp&&currentExp.output!=null?'led'+currentExp.output:'led0';
+ openModal('فحص جدول الحقيقة',`<div class="row"><span>A=SW1, B=SW2, C=SW3</span></div>
+ <div class="row"><label>الخرج:</label><select id="ttOut">${opts}</select><button class="pri" id="ttRun">تشغيل</button></div>
+ ${currentExp?`<div style="font-size:12px;color:#7dff8f;margin-top:4px">التجربة النشطة: ${currentExp.name}</div>`:''}
+ <div id="ttRes"></div>`);
+ $('ttOut').value=defSel;$('ttRun').onclick=()=>runTT();runTT()}
+function runTT(){const selv=$('ttOut').value;const saved=SW.map(s=>s.v);const rows=[];testMode=true;
+ const exp=currentExp&&currentExp.target?currentExp:null;
+ for(let i=0;i<8;i++){SW[0].v=(i>>2)&1;SW[1].v=(i>>1)&1;SW[2].v=i&1;SW.forEach(s=>s.l.rotation.x=s.v?-.6:.6);sim();
+  const y=selv==='probe'?probeV:ledV[+selv.slice(3)];const a=SW[0].v,b=SW[1].v,cv2=SW[2].v;
+  const e1=exp?(exp.target(a,b,cv2)?1:0):null;const e2=exp&&exp.target2?(exp.target2(a,b,cv2)?1:0):null;
+  const y2=exp&&exp.output2!=null?ledV[exp.output2]:null;
+  rows.push([a,b,cv2,y,e1,y2,e2])}
+ SW.forEach((s,i)=>{s.v=saved[i];s.l.rotation.x=s.v?-.6:.6});testMode=false;sim();
+ const hasE=!!exp,has2=hasE&&exp.target2;const cols=hasE?(has2?7:5):4;
+ let h=`<div class="tt" style="grid-template-columns:repeat(${cols},1fr)"><div class="hd">A</div><div class="hd">B</div><div class="hd">C</div><div class="hd">Y</div>`;
+ if(hasE)h+='<div class="hd">متوقع</div>';if(has2)h+='<div class="hd">Y2</div><div class="hd">متوقع2</div>';
+ let pass=0;h+='</div>';
+ h+=`<div class="tt" style="grid-template-columns:repeat(${cols},1fr)">`;
+ rows.forEach(r=>{h+=`<div>${r[0]}</div><div>${r[1]}</div><div>${r[2]}</div><div class="${r[3]?'y1':'y0'}">${r[3]}</div>`;
+  if(hasE){const ok=r[3]===r[4];if(ok)pass++;h+=`<div class="${ok?'ok':'bad'}">${r[4]} ${ok?'✓':'✗'}</div>`}
+  if(has2){h+=`<div class="${r[5]?'y1':'y0'}">${r[5]}</div>`;const ok2=r[5]===r[6];h+=`<div class="${ok2?'ok':'bad'}">${r[6]} ${ok2?'✓':'✗'}</div>`}});
+ h+='</div>';
+ const terms=rows.filter(r=>r[3]).map(r=>(r[0]?'A':"A'")+(r[1]?'B':"B'")+(r[2]?'C':"C'"));
+ const sop=terms.length?terms.join(' + '):'0';
+ h+=`<div class="row" style="margin-top:10px"><b style="color:#f0a63a">Y =</b><code>${sop}</code></div>`;
+ if(hasE)h+=`<div style="margin-top:8px;font-weight:800;color:${pass===8?'#7dff8f':'#ff9999'}">النتيجة: ${pass}/8</div>`;
+ h+=`<div style="margin-top:14px;font-weight:800;color:var(--acc)">خريطة كارنو (K-Map)</div>`;
+ h+=`<div class="kmap"><div class="hd">AB\C</div><div class="hd">0</div><div class="hd">1</div></div>`;
+ [[0,1],[2,3],[6,7],[4,5]].forEach(pair=>{h+=`<div class="hd">${((pair[0]>>2)&1)}${((pair[0]>>1)&1)}</div>`;
+  pair.forEach(i=>{const a=(i>>2)&1,b=(i>>1)&1,cv2=i&1;const idx=(a<<2)|(b<<1)|cv2;const v=rows[idx][3];h+=`<div class="${v?'cell1':'cell0'}">${v}</div>`})});
+ h+='</div>';
+ $('ttRes').innerHTML=h}
+
+const waveHistory=[];let tpOpen=false;const tpCanvas=$('tpCanvas'),tpCtx=tpCanvas.getContext('2d');
+function toggleTiming(){tpOpen=!tpOpen;$('timingPanel').classList.toggle('open',tpOpen);if(tpOpen)drawTiming()}
+function drawTiming(){const W=tpCanvas.width,Hh=tpCanvas.height,ctx=tpCtx;ctx.clearRect(0,0,W,Hh);ctx.fillStyle='#0a0805';ctx.fillRect(0,0,W,Hh);
+ const signals=['clk','sw1','sw2','sw3','led1','led2'],labels=['CLK','SW1','SW2','SW3','LED1','LED2'];
+ const trackH=Hh/signals.length,lm=46,pw=W-lm,N=waveHistory.length,N2=Math.min(N,240),sx=pw/Math.max(N2,1);
+ signals.forEach((sig,si)=>{const y=si*trackH;ctx.fillStyle='#f0a63a';ctx.font='11px Arial';ctx.textAlign='left';ctx.fillText(labels[si],4,y+trackH*.65);
+  ctx.strokeStyle=si<4?'#4be3ff':'#ff5555';ctx.lineWidth=1.6;ctx.beginPath();let prev=0;
+  for(let i=0;i<N2;i++){const smp=waveHistory[N-N2+i],v=smp[sig]?1:0,x=lm+i*sx,yl=y+trackH*.82,yh=y+trackH*.15;
+   if(i===0)ctx.moveTo(x,v?yh:yl);else{const py=prev?yh:yl,cy=v?yh:yl;if(py!==cy){ctx.lineTo(x,py);ctx.lineTo(x,cy)}else ctx.lineTo(x,cy)}prev=v}
+  ctx.stroke()})}
+setInterval(()=>{if(testMode)return;waveHistory.push({clk,sw1:SW[0].v,sw2:SW[1].v,sw3:SW[2].v,led1:ledV[0],led2:ledV[1],led3:ledV[2],led4:ledV[3]});if(waveHistory.length>240)waveHistory.shift();if(tpOpen)drawTiming()},60);
+
+function eqBuild(){
+ const drv={};
+ const add=(n,d)=>{(drv[n]=drv[n]||[]).push(d)};
+ ICS.forEach(ic=>{
+  if(ic.gates)ic.gates.forEach(g=>{add(fnd(g[g.length-1].id),{t:'gate',fn:ic.fn,ins:g.slice(0,-1)})});
+  else if(ic.ffs)ic.ffs.forEach((F,k)=>{add(fnd(F.q.id),{t:'seq',name:'Q'+(k+1)+'(7474)'});add(fnd(F.qb.id),{t:'seq',name:'Qb'+(k+1)+'(7474)'})});
+  else if(ic.bcd)for(const k in ic.bcd.segs)add(fnd(ic.bcd.segs[k].id),{t:'seq',name:'7447.'+k})});
+ const LET='ABCDEFGHIJKL',srcMap={};
+ SW.forEach((s,i)=>{srcMap[fnd(s.h.id)]={k:'v',n:LET[i],sw:i}});
+ [['PA',12],['PB',13],['CLK',14]].forEach(([nm,i])=>{const n=fnd(src[i].h.id);if(!srcMap[n])srcMap[n]={k:'v',n:nm}});
+ const vccNet=fnd(VCC[0].id),gndNet=fnd(GND[0].id),floating=[],stack=new Set();
+ function node(net,hname){
+  if(net===vccNet)return{k:'c',v:1};
+  if(net===gndNet)return{k:'c',v:0};
+  if(srcMap[net])return srcMap[net];
+  const ds=drv[net];
+  if(!ds){floating.push(hname);return{k:'c',v:0}}
+  if(stack.has(net))return{k:'u',n:'(حلقة)'};
+  stack.add(net);const d=ds[0];let r;
+  if(d.t==='seq')r={k:'u',n:d.name};
+  else r={k:'g',fn:d.fn,a:d.ins.map(h=>node(fnd(h.id),h.name))};
+  stack.delete(net);return r}
+ return{node,floating}}
+function eqVars(n,set){if(n.k==='v'&&n.sw!==undefined)set.add(n.sw);else if(n.k==='g')n.a.forEach(x=>eqVars(x,set))}
+function eqHasOther(n){if(n.k==='v'&&n.sw===undefined)return true;if(n.k==='u')return true;if(n.k==='g')return n.a.some(eqHasOther);return false}
+function eqEval(n,env){
+ if(n.k==='c')return n.v;
+ if(n.k==='v')return n.sw!==undefined?(env[n.n]|0):0;
+ if(n.k==='u')return 0;
+ const a=n.a.map(x=>eqEval(x,env));return FN[n.fn](a[0],a[1])?1:0}
+function eqStr(n){
+ if(n.k==='c')return[String(n.v),3];
+ if(n.k==='v'||n.k==='u')return[n.n,3];
+ const ch=n.a.map(eqStr),w=(c,min)=>c[1]<min?'('+c[0]+')':c[0];
+ switch(n.fn){
+  case'NOT':{const x=n.a[0];if(x.k==='g'&&x.fn==='NOT')return eqStr(x.a[0]);const c=ch[0];return[(x.k==='g'?'('+c[0]+')':c[0])+"'",3]}
+  case'AND':return[ch.map(c=>w(c,2)).join('·'),2];
+  case'NAND':return['('+ch.map(c=>w(c,2)).join('·')+")'",3];
+  case'OR':return[ch.map(c=>c[0]).join(' + '),0];
+  case'NOR':return['('+ch.map(c=>c[0]).join(' + ')+")'",3];
+  case'XOR':return[ch.map(c=>w(c,2)).join(' ⊕ '),1]}
+ return['?',3]}
+function qmc(nv,ones){
+ if(!ones.length)return null;
+ if(ones.length===(1<<nv))return[];
+ let cur=ones.map(m=>({v:m,mask:0,cov:[m]})),primes=[];
+ while(cur.length){const next=new Map(),used=new Set();
+  for(let i=0;i<cur.length;i++)for(let j=i+1;j<cur.length;j++){const a=cur[i],b=cur[j];if(a.mask!==b.mask)continue;
+   const d=a.v^b.v;if(d&&!(d&(d-1))){const nm=a.mask|d,nv2=a.v&~d,key=nv2+','+nm;
+    if(!next.has(key))next.set(key,{v:nv2,mask:nm,cov:[...new Set([...a.cov,...b.cov])]});used.add(i);used.add(j)}}
+  cur.forEach((t,i)=>{if(!used.has(i))primes.push(t)});cur=[...next.values()]}
+ const left=new Set(ones),chosen=[];
+ ones.forEach(m=>{const c=primes.filter(p=>p.cov.includes(m));if(c.length===1&&!chosen.includes(c[0]))chosen.push(c[0])});
+ chosen.forEach(p=>p.cov.forEach(m=>left.delete(m)));
+ while(left.size){let best=null,bc=-1;primes.forEach(p=>{const c=p.cov.filter(m=>left.has(m)).length;if(c>bc){bc=c;best=p}});chosen.push(best);best.cov.forEach(m=>left.delete(m))}
+ return chosen}
+function openEq(){
+ const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+ const LET='ABCDEFGHIJKL',B=eqBuild();
+ const outs=[];
+ LD.forEach((l,i)=>{const n=fnd(l.h.id);if(wires.some(w=>fnd(w.a.id)===n||fnd(w.b.id)===n))outs.push(i)});
+ if(!outs.length){openModal('معادلة الدائرة','<div style="padding:10px;color:#f0c36a">وصّل خرج الدائرة على LED أولاً (مثلاً LED1) وبعدين اضغط «المعادلة».</div>');return}
+ let h='';
+ if(!power)h+='<div style="color:#ff9999;font-size:12px;margin-bottom:6px">⚠ الجهاز مطفي (المعادلة تنحسب حسب الأسلاك فقط)</div>';
+ outs.forEach(li=>{
+  const tree=B.node(fnd(LD[li].h.id),'LED'+(li+1));
+  const vs=new Set();eqVars(tree,vs);const vars=[...vs].sort((a,b)=>a-b),nv=vars.length;
+  const names=vars.map(i=>LET[i]);
+  const raw=eqStr(tree)[0];
+  h+=`<div style="border:1px solid #4a3522;border-radius:10px;padding:10px;margin-bottom:12px;background:#1a130d">`;
+  h+=`<div style="color:var(--acc);font-weight:800;margin-bottom:6px">الخرج: LED${li+1}</div>`;
+  h+=`<div style="font-size:12px;color:#bbb;direction:ltr;text-align:left">${nv?vars.map(i=>LET[i]+'=SW'+(i+1)).join(' , '):'بدون متغيرات'}</div>`;
+  h+=`<div style="margin:8px 0"><b style="color:#f0a63a">Y =</b> <code style="white-space:normal;word-break:break-all;max-width:100%">${esc(raw)}</code></div>`;
+  if(eqHasOther(tree))h+='<div style="font-size:11px;color:#f0c36a">ℹ فيها عنصر تسلسلي/نبضة/ساعة أو حلقة: الجدول تحته يحسبها 0 لهذي العناصر.</div>';
+  if(nv>8){h+='<div style="color:#f0c36a">المتغيرات أكثر من 8، الجدول ما ينعرض.</div></div>';return}
+  const rows=1<<nv,out=[],ones=[];
+  for(let r=0;r<rows;r++){const env={};names.forEach((nm,k)=>env[nm]=(r>>(nv-1-k))&1);const y=eqEval(tree,env);out.push(y);if(y)ones.push(r)}
+  let sop;
+  if(!nv)sop=String(out[0]);
+  else{const ch=qmc(nv,ones);
+   if(ch===null)sop='0';else if(!ch.length)sop='1';
+   else sop=ch.map(p=>{let t='';names.forEach((nm,k)=>{const bit=1<<(nv-1-k);if(p.mask&bit)return;t+=nm+((p.v&bit)?'':"'")});return t||'1'}).join(' + ')}
+  h+=`<div style="margin:6px 0"><b style="color:#7dff8f">المبسّطة:</b> <code style="white-space:normal;word-break:break-all;max-width:100%">${esc(sop)}</code></div>`;
+  h+=`<div style="font-size:12px;color:#bbb">كل الاحتمالات (${rows}):</div>`;
+  h+=`<div class="tt" style="grid-template-columns:repeat(${nv+1},1fr)">`+names.map(n=>`<div class="hd">${n}</div>`).join('')+`<div class="hd">Y</div>`;
+  for(let r=0;r<rows;r++){names.forEach((nm,k)=>{h+=`<div>${(r>>(nv-1-k))&1}</div>`});h+=`<div class="${out[r]?'y1':'y0'}">${out[r]}</div>`}
+  h+='</div>';
+  const mt=ones.length?'Σm('+ones.join(',')+')':'لا يوجد 1 أبداً';
+  h+=`<div style="font-size:12px;color:#bbb;margin-top:6px;direction:ltr;text-align:left">${nv?mt:''}</div></div>`});
+ const fl=[...new Set(B.floating)];
+ if(fl.length)h+=`<div style="color:#ff9999;font-size:12px">⚠ أطراف دخل غير موصولة (تنحسب 0): ${esc(fl.join('، '))}</div>`;
+ openModal('معادلة الدائرة',h)}
+
+function exportCircuit(){const data={version:1,wires:wires.map(w=>({a:w.a.id,b:w.b.id})),switches:SW.map(s=>s.v),power};
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');
+ a.href=url;a.download='del003_'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);say('تم الحفظ')}
+$('fileInput').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{try{importCircuit(JSON.parse(ev.target.result))}catch(err){say('ملف غير صالح')}};r.readAsText(f);e.target.value=''};
+function importCircuit(d){clearWiresSilent();(d.wires||[]).forEach(w=>{if(H[w.a]&&H[w.b])addWire(H[w.a],H[w.b],1)});
+ (d.switches||[]).forEach((v,i)=>{if(SW[i]){SW[i].v=v?1:0;SW[i].l.rotation.x=v?-.6:.6}});
+ power=d.power!==undefined?(d.power?1:0):1;rk.material.color.set(power?0xc0392b:0x4a1b16);rebuild();sim();say('تم الاستيراد')}
+function shareURL(){const data={w:wires.map(w=>[w.a.id,w.b.id]),s:SW.map(s=>s.v),p:power};
+ const enc=btoa(unescape(encodeURIComponent(JSON.stringify(data))));
+ const url=location.origin+location.pathname+'#c='+enc;
+ navigator.clipboard.writeText(url).then(()=>say('✓ تم نسخ رابط المشاركة'),()=>{prompt('انسخ الرابط:',url)});
+ try{history.replaceState(null,'','#c='+enc)}catch(e){}}
+function loadFromHash(){const m=location.hash.match(/^#c=(.+)$/);if(!m)return false;
+ try{const d=JSON.parse(decodeURIComponent(escape(atob(m[1]))));
+  clearWiresSilent();(d.w||[]).forEach(([a,b])=>{if(H[a]&&H[b])addWire(H[a],H[b],1)});
+  (d.s||[]).forEach((v,i)=>{if(SW[i]){SW[i].v=v?1:0;SW[i].l.rotation.x=v?-.6:.6}});
+  power=d.p?1:0;rk.material.color.set(power?0xc0392b:0x4a1b16);rebuild();sim();say('✓ تم تحميل الدائرة من الرابط');return true
+ }catch(e){return false}}
+function saveLocal(){const name=prompt('اسم الدائرة:','دائرة '+new Date().toLocaleTimeString('ar'));
+ if(!name)return;const lib=JSON.parse(localStorage.getItem('del003_lib')||'{}');
+ lib[name]={wires:wires.map(w=>({a:w.a.id,b:w.b.id})),switches:SW.map(s=>s.v),power,ts:Date.now()};
+ localStorage.setItem('del003_lib',JSON.stringify(lib));say('✓ حُفظت: '+name);beep(1000)}
+function openLibrary(){const lib=JSON.parse(localStorage.getItem('del003_lib')||'{}');const keys=Object.keys(lib).sort((a,b)=>lib[b].ts-lib[a].ts);
+ let h='<div class="row"><button class="pri" id="lbSave">حفظ الدائرة الحالية</button></div>';
+ if(!keys.length)h+='<div style="color:#999;padding:10px">لا توجد دوائر محفوظة بعد.</div>';
+ else{h+='<div class="tlist">';keys.forEach(k=>{h+=`<button data-lb="${k.replace(/"/g,'&quot;')}"><b>${k}</b><span>${new Date(lib[k].ts).toLocaleString('ar')}</span></button>`});h+='</div>'}
+ openModal('مكتبة الدوائر',h);
+ $('lbSave').onclick=()=>{$('modal').classList.remove('open');saveLocal()};
+ document.querySelectorAll('#mbody button[data-lb]').forEach(b=>b.onclick=()=>{
+  const k=b.dataset.lb;$('modal').classList.remove('open');importCircuit(lib[k]);say('✓ تم تحميل: '+k)})}
+
+function exportReport(){rn.render(scene,cam);const img=rn.domElement.toDataURL('image/png');
+ const saved=SW.map(s=>s.v);const rows=[];testMode=true;
+ for(let i=0;i<8;i++){SW[0].v=(i>>2)&1;SW[1].v=(i>>1)&1;SW[2].v=i&1;sim();rows.push([SW[0].v,SW[1].v,SW[2].v,ledV[0]])}
+ SW.forEach((s,i)=>{s.v=saved[i];s.l.rotation.x=s.v?-.6:.6});testMode=false;sim();
+ let tb='<table style="border-collapse:collapse;margin:10px 0"><tr><th style="border:1px solid #999;padding:6px 14px;background:#eee">A</th><th style="border:1px solid #999;padding:6px 14px;background:#eee">B</th><th style="border:1px solid #999;padding:6px 14px;background:#eee">C</th><th style="border:1px solid #999;padding:6px 14px;background:#eee">Y (LED1)</th></tr>';
+ rows.forEach(r=>tb+=`<tr><td style="border:1px solid #999;padding:6px 14px;text-align:center">${r[0]}</td><td style="border:1px solid #999;padding:6px 14px;text-align:center">${r[1]}</td><td style="border:1px solid #999;padding:6px 14px;text-align:center">${r[2]}</td><td style="border:1px solid #999;padding:6px 14px;text-align:center">${r[3]}</td></tr>`);
+ tb+='</table>';
+ const terms=rows.filter(r=>r[3]).map(r=>(r[0]?'A':"A'")+(r[1]?'B':"B'")+(r[2]?'C':"C'"));
+ const sop=terms.length?terms.join(' + '):'0';
+ const html=`<!DOCTYPE html><html dir="rtl"><head><meta charset="utf-8"><title>تقرير DEL 003</title>
+ <style>body{font-family:Tajawal,Arial,sans-serif;padding:24px;max-width:900px;margin:auto}h1{color:#0f6e31}h2{color:#333;border-bottom:2px solid #0f6e31;padding-bottom:4px}.img{border:2px solid #ccc;max-width:100%;border-radius:8px}.sop{background:#f5f5f5;padding:10px;border-radius:6px;font-family:monospace;font-size:15px;direction:ltr}.noprint{margin-top:20px;padding:10px 20px;font-size:15px;cursor:pointer;background:#0f6e31;color:#fff;border:none;border-radius:6px}@media print{.noprint{display:none}}</style></head><body>
+ <h1>تقرير تجربة — DEL 003 Digital Electronic Lab</h1><p>التاريخ: ${new Date().toLocaleString('ar')}</p>
+ <h2>1. صورة الدائرة</h2><img class="img" src="${img}">
+ <h2>2. جدول الحقيقة (A=SW1, B=SW2, C=SW3, Y=LED1)</h2>${tb}
+ <h2>3. التعبير المنطقي (SOP)</h2><div class="sop">Y = ${sop}</div>
+ <button class="noprint" onclick="window.print()">طباعة / حفظ PDF</button></body></html>`;
+ const w=window.open('','_blank');if(!w){say('فعّل النوافذ المنبثقة');return}w.document.write(html);w.document.close()}
+
+/* ============ AI (Gemini) — مفاتيح متعددة + تبديل تلقائي + فحص الأخطاء ============ */
+const AI_KEYS_LS='del003_gemini_keys',AI_IDX_LS='del003_gemini_idx',AI_MODEL_LS='del003_gemini_model',AI_OLDKEY_LS='del003_gemini_key';
+const keyCool={};
+let refImgB64=null;
+let aiBusy=false;
+
+function loadKeys(){
+ let k=[];try{k=JSON.parse(localStorage.getItem(AI_KEYS_LS)||'[]');if(!Array.isArray(k))k=[]}catch(e){k=[]}
+ const old=localStorage.getItem(AI_OLDKEY_LS);
+ if(old&&!k.includes(old)){k.push(old);localStorage.setItem(AI_KEYS_LS,JSON.stringify(k))}
+ return k}
+function saveKeys(a){localStorage.setItem(AI_KEYS_LS,JSON.stringify(a))}
+function parseKeys(t){return [...new Set(String(t).split(/[\s,;]+/).map(s=>s.trim()).filter(Boolean))]}
+function maskK(k){return k.length>12?k.slice(0,6)+'…'+k.slice(-4):k}
+function curIdx(n){return n?((parseInt(localStorage.getItem(AI_IDX_LS)||'0')||0)%n):0}
+
+function renderKeyStatus(){
+ const el=$('aiKeyStatus');if(!el)return;
+ const ks=loadKeys();
+ if(!ks.length){el.innerHTML='<span class="cd">ما كو مفاتيح محفوظة</span>';return}
+ const ci=curIdx(ks.length),now=Date.now();
+ el.innerHTML=ks.map((k,i)=>{
+  const cd=keyCool[k]>now;
+  const left=cd?Math.ceil((keyCool[k]-now)/60000):0;
+  const st=cd?`<span class="cd">متوقف ~${left>=60?Math.round(left/60)+' س':left+' د'}</span>`:'<span class="good">شغال</span>';
+  return `${i+1}. ${maskK(k)} — ${st}${i===ci&&!cd?' <span class="cur">◀ الحالي</span>':''}`}).join('<br>')}
+
+function fileToJpegB64(file,maxSide){return new Promise((res,rej)=>{
+ const im=new Image(),u=URL.createObjectURL(file);
+ im.onload=()=>{let w=im.width,h=im.height;const k=Math.min(1,maxSide/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);
+  const cc=document.createElement('canvas');cc.width=w;cc.height=h;const x=cc.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);
+  URL.revokeObjectURL(u);res(cc.toDataURL('image/jpeg',.88).split(',')[1])};
+ im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('الصورة غير صالحة'))};
+ im.src=u})}
+
+function ttSummary(){
+ const saved=SW.map(s=>s.v);testMode=true;const rows=[];
+ for(let i=0;i<8;i++){SW[0].v=(i>>2)&1;SW[1].v=(i>>1)&1;SW[2].v=i&1;sim();
+  rows.push(`A=${SW[0].v} B=${SW[1].v} C=${SW[2].v}  →  LED1=${ledV[0]}  LED2=${ledV[1]}`)}
+ SW.forEach((s,i)=>{s.v=saved[i];s.l.rotation.x=s.v?-.6:.6});testMode=false;sim();
+ return rows.join('\n')}
+
+const FN_LS='del003_fn',FNLED_LS='del003_fnled';
+function parseFn(src){
+ let s=String(src).replace(/[‎‏​]/g,'').replace(/^\s*[A-Za-z]\w*\s*=/,'');
+ s=s.replace(/[·∙•×⋅]/g,'*').replace(/∨/g,'+').replace(/∧/g,'*').replace(/⊕/g,'^').replace(/¬/g,'!').replace(/[’‘´`]/g,"'").replace(/[{\[]/g,'(').replace(/[}\]]/g,')');
+ const toks=[],re=/(NAND|NOR|XOR|AND|OR|NOT|[A-D]|[01]|[()+*&|^!~'])/iy;
+ let i=0;
+ while(i<s.length){
+  if(/\s/.test(s[i])){i++;continue}
+  re.lastIndex=i;const m=re.exec(s);
+  if(!m)throw new Error('رمز غير مفهوم: '+s[i]);
+  let t=m[1].toUpperCase();if(t==='~')t='!';if(t==='&')t='*';if(t==='|')t='+';
+  toks.push(t);i=re.lastIndex}
+ if(!toks.length)throw new Error('الدالة فارغة');
+ let p=0;const pk=()=>toks[p],nx=()=>toks[p++];
+ const isStart=t=>t!==undefined&&(/^[ABCD01]$/.test(t)||t==='('||t==='!'||t==='NOT');
+ function pXor(){let l=pOr();while(pk()==='^'||pk()==='XOR'){nx();const a=l,b=pOr();l=v=>a(v)^b(v)}return l}
+ function pOr(){let l=pAnd();while(pk()==='+'||pk()==='OR'||pk()==='NOR'){const o=nx();const a=l,b=pAnd();l=o==='NOR'?(v=>+!(a(v)|b(v))):(v=>a(v)|b(v))}return l}
+ function pAnd(){let l=pUn();while(true){const t=pk();let o;
+  if(t==='*'||t==='AND'||t==='NAND')o=nx();else if(isStart(t))o='AND';else break;
+  const a=l,b=pUn();l=o==='NAND'?(v=>+!(a(v)&b(v))):(v=>a(v)&b(v))}return l}
+ function pUn(){const t=pk();if(t==='!'||t==='NOT'){nx();const f=pUn();return v=>+!f(v)}
+  let f=pPr();while(pk()==="'"){nx();const g=f;f=v=>+!g(v)}return f}
+ function pPr(){const t=nx();if(t===undefined)throw new Error('الدالة ناقصة');
+  if(t==='('){const f=pXor();if(nx()!==')')throw new Error('قوس ناقص');return f}
+  if(/^[ABCD]$/.test(t))return v=>v[t];
+  if(t==='0')return()=>0;if(t==='1')return()=>1;
+  throw new Error('رمز غير متوقع: '+t)}
+ const f=pXor();
+ if(p<toks.length)throw new Error('رمز زائد: '+toks[p]);
+ return f}
+function expRows(f){const r=[];for(let i=0;i<8;i++)r.push(f({A:(i>>2)&1,B:(i>>1)&1,C:i&1,D:0})?1:0);return r}
+function actCol(li){
+ const saved=SW.map(s=>s.v);testMode=true;const r=[];
+ for(let i=0;i<8;i++){SW[0].v=(i>>2)&1;SW[1].v=(i>>1)&1;SW[2].v=i&1;sim();r.push(ledV[li]?1:0)}
+ SW.forEach((s,i)=>{s.v=saved[i];s.l.rotation.x=s.v?-.6:.6});testMode=false;sim();return r}
+function checkFn(){
+ const box=$('aiChk');if(!box)return;
+ const txt=$('aiFn').value.trim();
+ localStorage.setItem(FN_LS,txt);localStorage.setItem(FNLED_LS,$('aiFnLed').value);
+ if(!txt){box.innerHTML='';return}
+ let f;
+ try{f=parseFn(txt)}catch(e){box.innerHTML='';const s=document.createElement('div');s.style.cssText='color:#f66;font-size:12px;margin:6px 0';s.textContent='⚠ '+e.message;box.appendChild(s);return}
+ const li=+$('aiFnLed').value,ex=expRows(f),ac=actCol(li);
+ let bad=[],h='<div class="tt" style="grid-template-columns:repeat(5,1fr)"><div class="hd">A</div><div class="hd">B</div><div class="hd">C</div><div class="hd">متوقع</div><div class="hd">LED'+(li+1)+'</div>';
+ for(let i=0;i<8;i++){const a=(i>>2)&1,b=(i>>1)&1,c2=i&1,ok=ex[i]===ac[i];if(!ok)bad.push(''+a+b+c2);
+  h+=`<div>${a}</div><div>${b}</div><div>${c2}</div><div class="${ex[i]?'y1':'y0'}">${ex[i]}</div><div class="${ok?'ok':'bad'}">${ac[i]} ${ok?'✓':'✗'}</div>`}
+ h+='</div>';
+ h+=bad.length?`<div style="margin:8px 0;font-weight:800;color:#ff9999">❌ ${bad.length}/8 صفوف مخالفة (ABC = ${bad.join('، ')}) — اضغط «🔍 وين الغلط؟» ليحدد السلك</div>`
+  :`<div style="margin:8px 0;font-weight:800;color:#7dff8f">✅ الربط يطابق الدالة 8/8</div>`;
+ box.innerHTML=h}
+function expectedBlock(){
+ const txt=localStorage.getItem(FN_LS);if(!txt)return '';
+ let f;try{f=parseFn(txt)}catch(e){return ''}
+ const li=+(localStorage.getItem(FNLED_LS)||0),ex=expRows(f),ac=actCol(li);
+ const lines=ex.map((e,i)=>`A=${(i>>2)&1} B=${(i>>1)&1} C=${i&1}  →  متوقع=${e}  فعلي(LED${li+1})=${ac[i]}  ${e===ac[i]?'✓':'✗'}`);
+ const bad=lines.filter(l=>l.endsWith('✗')).length;
+ return `=== الدالة المطلوبة (كتبها المستخدم بنفسه، وهي المرجع الأصح وأهم من قراءة الصورة) ===
+Y = ${txt}
+الخرج المقصود: LED${li+1}
+`+lines.join('\n')+`
+عدد الصفوف المخالفة: ${bad}/8`}
+
+function buildAIContext(){
+ const out=[];
+ out.push('=== اللوحة: DEL 003 Digital Electronic Lab ===');
+ out.push('');
+ out.push('الشرائح المتاحة على اللوحة (14-pin DIP). أسماء الثقوب بالشكل: «رقم الشريحة · اسم الطرف»:');
+ out.push('- 7408 AND  (4 بوابات: 1A,1B→1Y  2A,2B→2Y  3A,3B→3Y  4A,4B→4Y)');
+ out.push('- 7432 OR   (4 بوابات بنفس التسمية)');
+ out.push('- 7486 XOR  (4 بوابات بنفس التسمية)');
+ out.push('- 7404 NOT  (6 عواكس: 1A→1Y … 6A→6Y)');
+ out.push('- 7400 NAND (4 بوابات بنفس التسمية)');
+ out.push('- 7402 NOR  (4 بوابات بنفس التسمية)');
+ out.push('- 7474 D-FF (1CLR/1D/1CK/1PR/1Q/1Qb و 2CLR/2D/2CK/2PR/2Q/2Qb — PR/CLR فعّالة عند 0)');
+ out.push('- 7447 BCD→7-SEG (A=LSB,B,C,D=MSB → a..g)');
+ out.push('- المفاتيح SW1..SW12 مخارج، والمبات LED1..LED12 مداخل. VCC/GND للشرائح موصولة تلقائياً (وضع تلقائي) أو يدوياً.');
+ out.push('- الدائرة المستخدمة غالباً: A=SW1, B=SW2, C=SW3, الخرج Y=LED1');
+ out.push('');
+ out.push('=== حالة المفاتيح ===');
+ out.push(SW.map((s,i)=>`SW${i+1}=${s.v}`).join('  '));
+ out.push('=== حالة المبات ===');
+ out.push(LD.map((l,i)=>`LED${i+1}=${ledV[i]}`).join('  '));
+ out.push('');
+ out.push('=== الأسلاك الموصولة حالياً (netlist) ===');
+ if(!wires.length)out.push('لا توجد أسلاك.');
+ else wires.forEach((w,i)=>out.push(`${i+1}. ${w.a.name}  ⇄  ${w.b.name}`));
+ out.push('');
+ out.push('=== جدول الحقيقة الفعلي للدائرة الموصولة (نتيجة المحاكاة) ===');
+ try{out.push(ttSummary())}catch(e){out.push('(تعذر حسابه)')}
+ out.push('');
+ {const eb=expectedBlock();if(eb){out.push(eb);out.push('')}}
+ out.push('=== حالة المحاكاة ===');
+ if(shortF)out.push('⚠ قصر دائرة (short)');
+ if(!power)out.push('⚠ الجهاز مطفي');
+ out.push(`PROBE = ${probeV}`);
+ if(currentExp)out.push(`التجربة النشطة: ${currentExp.name} — ${currentExp.desc}`);
+ return out.join('\n')}
+
+function aiInfo(t){const e=$('aiInfo');if(e)e.textContent=t||''}
+function renderAIResponse(raw){
+ const box=$('aiRes');if(!box)return;
+ const esc=String(raw).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+ box.innerHTML=esc.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')}
+
+async function callGeminiWithKey(key,model,promptText,imgB64){
+ const url=`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+ const parts=[{text:promptText}];
+ if(imgB64)parts.push({inlineData:{mimeType:'image/jpeg',data:imgB64}});
+ const resp=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({contents:[{role:'user',parts}],generationConfig:{temperature:0.25,maxOutputTokens:2048}})});
+ const data=await resp.json().catch(()=>({}));
+ if(!resp.ok){
+  const msg=(data&&data.error&&data.error.message)||('HTTP '+resp.status);
+  const err=new Error(msg);err.status=resp.status;throw err}
+ const txt=data&&data.candidates&&data.candidates[0]&&data.candidates[0].content&&data.candidates[0].content.parts
+  ?data.candidates[0].content.parts.map(p=>p.text||'').join('') :'';
+ if(!txt)throw new Error('لم يرجع النموذج نصاً');
+ return txt}
+
+async function runAI(userPrompt,includeScene){
+ if(aiBusy)return;
+ const ks=loadKeys();
+ if(!ks.length){aiInfo('أضف مفتاح Gemini API أولاً واحفظه.');return}
+ const model=($('aiModel')&&$('aiModel').value)||localStorage.getItem(AI_MODEL_LS)||'gemini-2.5-flash';
+ localStorage.setItem(AI_MODEL_LS,model);
+ aiBusy=true;renderAIResponse('جاري التحليل...');aiInfo('');
+ let sceneImg=null;
+ if(includeScene){try{rn.render(scene,cam);sceneImg=rn.domElement.toDataURL('image/jpeg',0.75).split(',')[1]}catch(_){}}
+ const imgToSend=refImgB64||sceneImg;
+ const fullPrompt=`أنت مساعد مختبر إلكترونيات رقمية (DEL 003). أجب بالعربية بوضوح وإيجاز وخطوات عملية.
+
+${buildAIContext()}
+
+سؤال الطالب:
+${userPrompt}`;
+ const n=ks.length;let start=curIdx(n);
+ for(let step=0;step<n;step++){
+  const idx=(start+step)%n,k=ks[idx];
+  if(keyCool[k]&&keyCool[k]>Date.now())continue;
+  localStorage.setItem(AI_IDX_LS,String(idx));renderKeyStatus();
+  try{
+   const ans=await callGeminiWithKey(k,model,fullPrompt,imgToSend);
+   renderAIResponse(ans);aiInfo(`تم الرد باستخدام المفتاح #${idx+1} (${model})`);aiBusy=false;return}
+  catch(e){
+   const m=String(e.message||'');
+   if(e.status===429||/quota|rate|exhausted|resource_exhausted/i.test(m)){
+    keyCool[k]=Date.now()+5*60*1000;
+    aiInfo(`المفتاح #${idx+1} وصل للحد المؤقت، يتم التبديل...`);renderKeyStatus()}
+   else if(e.status===400||e.status===403||/api key|invalid/i.test(m)){
+    keyCool[k]=Date.now()+60*60*1000;
+    aiInfo(`مشكلة في المفتاح #${idx+1}: ${m}`);renderKeyStatus()}
+   else{renderAIResponse('⚠ خطأ: '+m);aiBusy=false;return}}}
+ renderAIResponse('⚠ كل المفاتيح متوقفة مؤقتاً أو منتهية. أضف مفتاحاً جديداً أو انتظر قليلاً.');
+ aiBusy=false}
+
+function openAI(){
+ const savedKeys=loadKeys().join('\n');
+ const savedModel=localStorage.getItem(AI_MODEL_LS)||'gemini-2.5-flash';
+ const savedFn=localStorage.getItem(FN_LS)||'';
+ const savedLed=localStorage.getItem(FNLED_LS)||'0';
+ let ledOpts='';for(let i=0;i<12;i++)ledOpts+=`<option value="${i}"${String(i)===savedLed?' selected':''}>LED${i+1}</option>`;
+ openModal('🤖 مساعد الذكاء الاصطناعي (Gemini)',`
+  <div class="row">
+   <label>النموذج:</label>
+   <select id="aiModel">
+    <option value="gemini-2.5-flash"${savedModel==='gemini-2.5-flash'?' selected':''}>gemini-2.5-flash</option>
+    <option value="gemini-2.5-pro"${savedModel==='gemini-2.5-pro'?' selected':''}>gemini-2.5-pro</option>
+    <option value="gemini-2.0-flash"${savedModel==='gemini-2.0-flash'?' selected':''}>gemini-2.0-flash</option>
+   </select>
+   <button class="pri" id="aiBug">🔍 وين الغلط؟</button>
+   <button class="alt" id="aiAskScene">📷 فحص اللوحة</button>
+  </div>
+  <div style="font-size:12px;color:#bbb;margin-top:6px">فحص الدالة المطلوبة (اختياري — مثلاً <code>(A*B + A'*B')'</code>):</div>
+  <div class="row">
+   <input type="text" id="aiFn" placeholder="اكتب الدالة هنا..." value="${savedFn.replace(/"/g,'&quot;')}" style="flex:1;direction:ltr">
+   <select id="aiFnLed">${ledOpts}</select>
+   <button id="aiChkBtn">فحص</button>
+  </div>
+  <div id="aiChk"></div>
+  <textarea id="aiPrompt" placeholder="اكتب سؤالك عن الدائرة أو الربط أو المعادلة..."></textarea>
+  <div class="row">
+   <button class="ai" id="aiSend">إرسال السؤال</button>
+   <label style="font-size:12px;cursor:pointer;background:#33261a;border:1px solid #5a432b;border-radius:8px;padding:7px 10px">
+    صورة مرجعية <input type="file" id="aiRefFile" accept="image/*" hidden>
+   </label>
+   <img id="aiRefPrev" alt="">
+   <button id="aiClrRef" style="display:none">إزالة الصورة</button>
+  </div>
+  <div id="aiInfo"></div>
+  <div id="aiRes">اكتب سؤالك أو اضغط «🔍 وين الغلط؟» لتحليل الربط الحالي.</div>
+  <details style="margin-top:10px"><summary style="cursor:pointer;font-size:12.5px;color:var(--acc)">إدارة مفاتيح Gemini API</summary>
+   <div id="aiKeyStatus" class="ks"></div>
+   <textarea id="aiKeys" placeholder="ضع مفتاحاً أو أكثر (سطر لكل مفتاح)">${savedKeys}</textarea>
+   <div class="row"><button class="pri" id="aiSaveKeys">حفظ المفاتيح</button></div>
+  </details>`);
+ renderKeyStatus();
+ if(savedFn)checkFn();
+ $('aiFn').oninput=checkFn;$('aiFnLed').onchange=checkFn;$('aiChkBtn').onclick=checkFn;
+ $('aiSend').onclick=()=>{const q=$('aiPrompt').value.trim()||'حلل الدائرة الحالية وتأكد من صحة ربطها.';runAI(q,false)};
+ $('aiAskScene').onclick=()=>{const q=$('aiPrompt').value.trim()||'انظر إلى صورة اللوحة والأسلاك الموصولة وبيّن أي خطأ أو ملاحظة.';runAI(q,true)};
+ $('aiBug').onclick=()=>{runAI('ابحث عن أي خطأ في ربط الأسلاك مقارنة بالدالة المطلوبة أو جدول الحقيقة أو شروط القصر، وحدد السلك أو الطرف الخطأ وكيف أصلحه.',true)};
+ $('aiSaveKeys').onclick=()=>{const parsed=parseKeys($('aiKeys').value);saveKeys(parsed);localStorage.setItem(AI_IDX_LS,'0');renderKeyStatus();aiInfo('تم حفظ '+parsed.length+' مفتاح.')};
+ $('aiRefFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{refImgB64=await fileToJpegB64(f,900);$('aiRefPrev').src='data:image/jpeg;base64,'+refImgB64;$('aiRefPrev').style.display='inline-block';$('aiClrRef').style.display='inline-block';aiInfo('تم إرفاق الصورة المرجعية.')}catch(err){aiInfo(err.message)}};
+ $('aiClrRef').onclick=()=>{refImgB64=null;$('aiRefPrev').style.display='none';$('aiClrRef').style.display='none';$('aiRefFile').value='';aiInfo('تمت إزالة الصورة المرجعية.')}}
+
+rebuild();
+loadFromHash();
+sim();
+function animate(){requestAnimationFrame(animate);animStep();cu();rn.render(scene,cam)}
+animate();
+</script></body></html>
